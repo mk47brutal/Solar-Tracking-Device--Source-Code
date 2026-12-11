@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mock-device",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["apps/local-ui/scripts/mock-device.ts"],
+      "port": 8787
+    },
+    {
+      "name": "app-build-preview",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@solar/local-ui",
+        "exec",
+        "vite",
+        "preview",
+        "--mode",
+        "app",
+        "--outDir",
+        "dist-app",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
+    }
+  ]
+}

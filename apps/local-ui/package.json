@@ -1,0 +1,35 @@
+{
+  "name": "@solar/local-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:pwa": "vite --mode pwa",
+    "dev:app": "vite --mode app",
+    "mock": "node scripts/mock-device.ts",
+    "build": "pnpm run build:device && pnpm run build:pwa && pnpm run build:app",
+    "build:device": "vite build && node scripts/embed-firmware.ts",
+    "build:pwa": "vite build --mode pwa && node scripts/pwa-sw.ts",
+    "build:app": "vite build --mode app",
+    "preview:pwa": "vite preview --mode pwa --outDir dist-pwa",
+    "icons": "node scripts/make-icons.ts",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@solar/protocol": "workspace:*",
+    "@solar/transport": "workspace:*",
+    "@capacitor-community/bluetooth-le": "8.4.0",
+    "@capacitor/core": "9.1.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "^24.0.0",
+    "@types/ws": "8.18.2",
+    "svelte": "5.60.2",
+    "svelte-check": "4.7.9",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "ws": "8.23.1"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "@solar/desktop",
+  "productName": "Solvane",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Solvane dashboard and local viewer server for Windows",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "ui": "pnpm --filter @solar/local-ui build:device && node scripts/copy-ui.mjs",
+    "start": "node scripts/copy-ui.mjs && electron .",
+    "serve": "node scripts/copy-ui.mjs && node server.mjs",
+    "exe": "pnpm run ui && electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "app.solartracker.desktop",
+    "productName": "Solvane",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.mjs",
+      "server.mjs",
+      "settings.html",
+      "ui/**"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "Solvane-${version}.exe"
+    }
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

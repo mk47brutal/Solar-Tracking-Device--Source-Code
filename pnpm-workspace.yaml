@@ -1,0 +1,12 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+# Electron's install script downloads the Electron runtime. The Squirrel installer
+# (electron-winstaller) is not used: the desktop app ships as a portable exe.
+allowBuilds:
+  electron: true
+  electron-winstaller: false
+minimumReleaseAgeExclude:
+  - "@capacitor/android@9.1.1"
+  - "@capacitor/cli@9.1.1"
+  - "@capacitor/core@9.1.1"

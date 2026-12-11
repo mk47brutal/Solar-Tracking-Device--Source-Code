@@ -1,0 +1,278 @@
+/* Themes. Every colour, radius and shadow the UI uses is a token set here; components never
+   hard-code colours. A theme is chosen on the Themes page and applied as data-theme on <html>.
+   Selectors are plain [data-theme] (not :root) so theme previews can apply one to a small box.
+
+   --accent        interactive colour: buttons, selected nav, main chart line
+   --ok/--amber/--red  status only (healthy / warning / error) */
+
+:root,
+[data-theme="light"] {
+  --scheme: light;
+  --bg: #f3f4f1;
+  --bg-image: none;
+  --surface: #ffffff;
+  --surface-2: #f6f7f4;
+  --line: #e6e8e3;
+  --line-strong: #d5d9d2;
+  --text: #17191b;
+  --muted: #5f666d;
+  --faint: #8d949a;
+  --accent: #1a9d48;
+  --accent-ink: #137a37;
+  --accent-soft: #e9f6ed;
+  --on-accent: #ffffff;
+  --ok: #1a9d48;
+  --ok-soft: #e9f6ed;
+  --teal: #3d8a96;
+  --teal-soft: #e7f0f2;
+  --blue-soft: #e9eff5;
+  --peach-soft: #f8ede6;
+  --amber: #a86a12;
+  --amber-soft: #fbf1dd;
+  --red: #b8443a;
+  --red-soft: #f9e7e4;
+  --radius: 16px;
+  --radius-sm: 11px;
+  --btn-radius: 11px;
+  --shadow: 0 1px 2px rgb(20 28 22 / 0.04), 0 4px 14px rgb(20 28 22 / 0.035);
+  --glass: none;
+}
+
+[data-theme="dark"] {
+  --scheme: dark;
+  --bg: #0f1211;
+  --bg-image: none;
+  --surface: #171b19;
+  --surface-2: #1e2321;
+  --line: #262c29;
+  --line-strong: #343b37;
+  --text: #e9ece9;
+  --muted: #a3aba6;
+  --faint: #737c77;
+  --accent: #3cc56c;
+  --accent-ink: #62d68a;
+  --accent-soft: #1a2d21;
+  --on-accent: #08140c;
+  --ok: #3cc56c;
+  --ok-soft: #1a2d21;
+  --teal: #6db3be;
+  --teal-soft: #19292c;
+  --blue-soft: #1a2128;
+  --peach-soft: #2a211d;
+  --amber: #e0a84a;
+  --amber-soft: #2c2416;
+  --red: #e47b70;
+  --red-soft: #2e1c1a;
+  --radius: 16px;
+  --radius-sm: 11px;
+  --btn-radius: 11px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  --glass: none;
+}
+
+/* Soft instrument pastels: misty blue, peach, warm white. */
+[data-theme="pastel"] {
+  --scheme: light;
+  --bg: #e6eef1;
+  --bg-image: none;
+  --surface: #fbfbf9;
+  --surface-2: #eef3f5;
+  --line: #e1e8eb;
+  --line-strong: #cfdadf;
+  --text: #22303a;
+  --muted: #5c6c76;
+  --faint: #8a9aa3;
+  --accent: #4f7d92;
+  --accent-ink: #3c6477;
+  --accent-soft: #dbe8ee;
+  --on-accent: #ffffff;
+  --ok: #4f9a7a;
+  --ok-soft: #dcefe6;
+  --teal: #c98f7c;
+  --teal-soft: #f5e4dd;
+  --blue-soft: #dbe8ee;
+  --peach-soft: #f6e2da;
+  --amber: #b07a32;
+  --amber-soft: #f7ecda;
+  --red: #b9574d;
+  --red-soft: #f6e1de;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --btn-radius: 14px;
+  --shadow: 0 2px 6px rgb(60 90 105 / 0.06), 0 14px 30px rgb(60 90 105 / 0.07);
+  --glass: none;
+}
+
+/* Frosted glass over a lilac-to-peach wash. */
+[data-theme="aurora"] {
+  --scheme: light;
+  --bg: #f1e8f5;
+  --bg-image: linear-gradient(140deg, #fde4e8 0%, #efe2fa 45%, #dfe4fb 100%);
+  --surface: rgb(255 255 255 / 0.62);
+  --surface-2: rgb(255 255 255 / 0.5);
+  --line: rgb(255 255 255 / 0.75);
+  --line-strong: rgb(120 90 160 / 0.22);
+  --text: #2b2142;
+  --muted: #645a7c;
+  --faint: #8f86a6;
+  --accent: #8b52d8;
+  --accent-ink: #6c37b8;
+  --accent-soft: rgb(139 82 216 / 0.14);
+  --on-accent: #ffffff;
+  --ok: #2f9e6a;
+  --ok-soft: rgb(47 158 106 / 0.14);
+  --teal: #e2709a;
+  --teal-soft: rgb(226 112 154 / 0.14);
+  --blue-soft: rgb(110 120 230 / 0.12);
+  --peach-soft: rgb(250 150 120 / 0.16);
+  --amber: #b9742a;
+  --amber-soft: rgb(240 170 80 / 0.2);
+  --red: #c4455c;
+  --red-soft: rgb(220 80 100 / 0.14);
+  --radius: 20px;
+  --radius-sm: 13px;
+  --btn-radius: 13px;
+  --shadow: 0 8px 30px rgb(110 70 160 / 0.12);
+  --glass: blur(16px) saturate(1.3);
+}
+
+/* Monochrome soft UI: grey surfaces, black accent, pill controls. */
+[data-theme="mono"] {
+  --scheme: light;
+  --bg: #e8e9eb;
+  --bg-image: none;
+  --surface: #f5f6f7;
+  --surface-2: #e7e8ea;
+  --line: #dddee1;
+  --line-strong: #c9cbcf;
+  --text: #18191b;
+  --muted: #5d6066;
+  --faint: #8e9197;
+  --accent: #1c1d20;
+  --accent-ink: #000000;
+  --accent-soft: #dcdde0;
+  --on-accent: #ffffff;
+  --ok: #3e8f5a;
+  --ok-soft: #dbe9e0;
+  --teal: #7a7d84;
+  --teal-soft: #e1e2e5;
+  --blue-soft: #e4e5e8;
+  --peach-soft: #ebe9e7;
+  --amber: #9a6b1c;
+  --amber-soft: #efe7d8;
+  --red: #a9473e;
+  --red-soft: #efdedb;
+  --radius: 24px;
+  --radius-sm: 16px;
+  --btn-radius: 999px;
+  --shadow: 6px 6px 16px rgb(0 0 0 / 0.07), -5px -5px 14px rgb(255 255 255 / 0.85);
+  --glass: none;
+}
+
+/* Dark soft UI with a mint accent. */
+[data-theme="graphite"] {
+  --scheme: dark;
+  --bg: #2a2d32;
+  --bg-image: none;
+  --surface: #2e3136;
+  --surface-2: #272a2e;
+  --line: #363a40;
+  --line-strong: #43484f;
+  --text: #e6e8eb;
+  --muted: #a0a5ad;
+  --faint: #727881;
+  --accent: #3ed3a5;
+  --accent-ink: #67e0bb;
+  --accent-soft: rgb(62 211 165 / 0.14);
+  --on-accent: #0d241c;
+  --ok: #3ed3a5;
+  --ok-soft: rgb(62 211 165 / 0.14);
+  --teal: #ee6a3c;
+  --teal-soft: rgb(238 106 60 / 0.14);
+  --blue-soft: #30343a;
+  --peach-soft: #33302f;
+  --amber: #f0aa4c;
+  --amber-soft: rgb(240 170 76 / 0.14);
+  --red: #f07766;
+  --red-soft: rgb(240 119 102 / 0.14);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --btn-radius: 999px;
+  --shadow: 6px 6px 16px rgb(0 0 0 / 0.35), -4px -4px 12px rgb(255 255 255 / 0.035);
+  --glass: none;
+}
+
+/* Deep navy with an indigo accent. */
+[data-theme="midnight"] {
+  --scheme: dark;
+  --bg: #1b1f33;
+  --bg-image: radial-gradient(1200px 700px at 85% -10%, rgb(108 124 255 / 0.16), transparent 60%);
+  --surface: #242a44;
+  --surface-2: #2b3150;
+  --line: #323959;
+  --line-strong: #414a72;
+  --text: #e8eaf6;
+  --muted: #9ea4c8;
+  --faint: #6f769c;
+  --accent: #6f7dff;
+  --accent-ink: #98a2ff;
+  --accent-soft: rgb(111 125 255 / 0.17);
+  --on-accent: #ffffff;
+  --ok: #4fd18b;
+  --ok-soft: rgb(79 209 139 / 0.15);
+  --teal: #b07cff;
+  --teal-soft: rgb(176 124 255 / 0.16);
+  --blue-soft: #2b3254;
+  --peach-soft: #342d4c;
+  --amber: #f3b25a;
+  --amber-soft: rgb(243 178 90 / 0.15);
+  --red: #ff6b7f;
+  --red-soft: rgb(255 107 127 / 0.15);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --btn-radius: 12px;
+  --shadow: 0 10px 30px rgb(5 8 25 / 0.35);
+  --glass: none;
+}
+
+/* Purple panels with orange and lime, like a game menu. */
+[data-theme="arcade"] {
+  --scheme: dark;
+  --bg: #33284a;
+  --bg-image: none;
+  --surface: #45385c;
+  --surface-2: #3b3050;
+  --line: #57496f;
+  --line-strong: #6b5c85;
+  --text: #f6f0fc;
+  --muted: #cdbfe0;
+  --faint: #a493bd;
+  --accent: #f7a21b;
+  --accent-ink: #ffbb4d;
+  --accent-soft: rgb(247 162 27 / 0.18);
+  --on-accent: #2b1900;
+  --ok: #74cc3d;
+  --ok-soft: rgb(116 204 61 / 0.18);
+  --teal: #74cc3d;
+  --teal-soft: rgb(116 204 61 / 0.16);
+  --blue-soft: #4a3d63;
+  --peach-soft: #523f5e;
+  --amber: #ffc04d;
+  --amber-soft: rgb(255 192 77 / 0.16);
+  --red: #ff6f6f;
+  --red-soft: rgb(255 111 111 / 0.16);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --btn-radius: 6px;
+  --shadow: 0 3px 0 rgb(0 0 0 / 0.22);
+  --glass: none;
+}
+
+/* The default light theme gets warmer surfaces on phones. */
+@media (max-width: 639px) {
+  :root:not([data-theme]),
+  :root[data-theme="light"] {
+    --bg: #f5f3ef;
+    --surface-2: #f2f4f6;
+  }
+}

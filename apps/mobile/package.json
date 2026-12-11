@@ -1,0 +1,21 @@
+{
+  "name": "@solar/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "pnpm --filter @solar/local-ui build:app && cap sync android",
+    "open": "cap open android",
+    "apk": "pnpm run sync && node scripts/gradle.ts assembleDebug",
+    "gradle": "node scripts/gradle.ts"
+  },
+  "dependencies": {
+    "@capacitor-community/bluetooth-le": "8.4.0",
+    "@capacitor/android": "9.1.1",
+    "@capacitor/core": "9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1",
+    "@solar/local-ui": "workspace:*"
+  }
+}

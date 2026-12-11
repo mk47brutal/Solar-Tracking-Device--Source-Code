@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-firmware/
+dist-pwa/
+dist-app/
+.turbo/
+.wrangler/
+.dev.vars
+.env*
+firmware/.pio/
+firmware/include/secrets.h
+coverage/
+apps/desktop/release/
+apps/desktop/release-v2/
+apps/desktop/release-v3/
+apps/desktop/ui/
+builds/
