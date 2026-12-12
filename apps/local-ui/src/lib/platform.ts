@@ -21,6 +21,12 @@ export const canBluetooth = TARGET === "app" || bluetoothSupported();
 
 /** In the app the tracker address is user-set; elsewhere it is the page's own origin. */
 export const needsHost = TARGET === "app";
+
+/**
+ * The hosted HTTPS site cannot open ws:// itself, but it can send the browser to the
+ * tracker's own plain-HTTP page, which then connects over Wi-Fi as usual.
+ */
+export const canOpenByAddress = TARGET === "pwa";
 export const DEFAULT_HOST = "192.168.4.1"; // ESP32 soft-AP default
 
 const HOST_KEY = "solar.host";
@@ -36,6 +42,17 @@ export const savedHost = (): string => {
     return DEFAULT_HOST;
   }
 };
+
+/** Remembers a valid address and returns the tracker's own dashboard URL for it. */
+export function trackerPageUrl(host: string): string {
+  if (!isValidHost(host)) throw new Error("Enter a valid device address, e.g. 192.168.4.1");
+  try {
+    localStorage.setItem(HOST_KEY, host);
+  } catch {
+    // storage unavailable: just don't remember it
+  }
+  return `http://${host}/`;
+}
 
 export async function openTransport(kind: "ws" | "ble", host: string): Promise<Transport> {
   if (kind === "ble") {
