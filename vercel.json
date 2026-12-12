@@ -2,8 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm install -g pnpm@12.26.0 && pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm --filter @solar/protocol --filter @solar/transport run build && pnpm --filter @solar/local-ui run build:pwa",
-  "outputDirectory": "apps/local-ui/dist-pwa",
+  "buildCommand": "pnpm --filter @solar/protocol --filter @solar/transport run build && pnpm --filter @solar/local-ui run build:pwa && pnpm --filter @solar/local-ui exec sh -c 'rm -rf ../../dist-pwa && cp -r dist-pwa ../../dist-pwa'",
+  "outputDirectory": "dist-pwa",
   "headers": [
     {
       "source": "/(.*)",
