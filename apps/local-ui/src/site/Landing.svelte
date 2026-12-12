@@ -7,6 +7,52 @@ import Logo from "../lib/Logo.svelte";
 import { canBluetooth, isValidHost, savedHost, trackerPageUrl } from "../lib/platform";
 import { session } from "../lib/session.svelte";
 
+// Site colour themes. Each one is a set of tokens in the <style> block below, switched with
+// data-palette on .site. The choice is kept on this device only.
+const PALETTES = [
+  { id: "blue", name: "Blue", note: "Deep navy, bright blue", swatch: ["#02050c", "#2563eb"] },
+  { id: "lime", name: "Lime", note: "Black and off-white, lime", swatch: ["#090b09", "#c6f43a"] },
+  { id: "slate", name: "Slate", note: "Cool slate, sky blue", swatch: ["#020617", "#38bdf8"] },
+  { id: "stone", name: "Stone", note: "Warm stone, amber", swatch: ["#0c0a09", "#f59e0b"] },
+] as const;
+type PaletteId = (typeof PALETTES)[number]["id"];
+const PALETTE_KEY = "solvane-site-palette";
+
+function storedPalette(): PaletteId {
+  try {
+    const v = localStorage.getItem(PALETTE_KEY);
+    return PALETTES.find((p) => p.id === v)?.id ?? "blue";
+  } catch {
+    return "blue";
+  }
+}
+
+let palette = $state<PaletteId>(storedPalette());
+let menuOpen = $state(false);
+let themeButton = $state<HTMLButtonElement>();
+
+function choose(id: PaletteId) {
+  palette = id;
+  menuOpen = false;
+  themeButton?.focus();
+  try {
+    localStorage.setItem(PALETTE_KEY, id);
+  } catch {
+    // storage unavailable: the theme still applies until the page closes
+  }
+}
+
+function onWindowClick(e: MouseEvent) {
+  if (menuOpen && !(e.target as Element).closest(".theme")) menuOpen = false;
+}
+
+function onWindowKey(e: KeyboardEvent) {
+  if (menuOpen && e.key === "Escape") {
+    menuOpen = false;
+    themeButton?.focus();
+  }
+}
+
 let host = $state(savedHost());
 let hostOk = $derived(isValidHost(host));
 let busy = $derived(session.phase === "connecting");
@@ -110,7 +156,9 @@ const HARDWARE = [
 ];
 </script>
 
-<div class="site">
+<svelte:window onclick={onWindowClick} onkeydown={onWindowKey} />
+
+<div class="site" data-palette={palette}>
   <header class="nav">
     <div class="wrap nav-in">
       <a class="brand" href="#top" aria-label="Solvane, back to top">
@@ -119,6 +167,37 @@ const HARDWARE = [
       <nav aria-label="Sections">
         {#each NAV as n (n.href)}<a href={n.href}>{n.label}</a>{/each}
       </nav>
+      <div class="theme">
+        <button
+          bind:this={themeButton}
+          class="theme-btn"
+          aria-haspopup="true"
+          aria-expanded={menuOpen}
+          aria-controls="theme-menu"
+          onclick={() => (menuOpen = !menuOpen)}
+        >
+          <span class="dots" aria-hidden="true"><i></i><i></i></span>
+          Theme
+        </button>
+        {#if menuOpen}
+          <div id="theme-menu" class="menu" role="radiogroup" aria-label="Site theme">
+            {#each PALETTES as p (p.id)}
+              <button
+                role="radio"
+                aria-checked={palette === p.id}
+                class="opt"
+                onclick={() => choose(p.id)}
+              >
+                <svg class="sw" viewBox="0 0 28 28" aria-hidden="true">
+                  <circle cx="14" cy="14" r="13" fill={p.swatch[0]} />
+                  <circle cx="18" cy="10" r="6" fill={p.swatch[1]} />
+                </svg>
+                <span class="opt-txt"><b>{p.name}</b><small>{p.note}</small></span>
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </div>
       <a class="pill-link" href="#connect">Connect</a>
     </div>
   </header>
@@ -393,6 +472,209 @@ const HARDWARE = [
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
+  /* Other site themes: the same tokens, different values. Blue (above) is the default. */
+  .site[data-palette="lime"] {
+    --ink: #090b09;
+    --on-ink: #f1f2ec;
+    --ink-line: #232823;
+    --nav: rgb(9 11 9 / 0.72);
+    --panel-top: #0f160b;
+    --panel-bottom: #0b0f09;
+    --panel-line: #1f2a12;
+    --paper: #f1f2ec;
+    --paper-ink: #090b09;
+    --paper-2: #ffffff;
+    --paper-line: #e2e4dc;
+    --lime: #c6f43a;
+    --lime-hi: #d6fa6a;
+    --lime-ink: #0d1400;
+    --accent-soft: #8fb33a;
+    --accent-mid: #56702a;
+    --accent-dim: #2c3a1c;
+    --accent-on-light: #4f7a00;
+    --lede: #c9cec3;
+    --fog: #a4ab9f;
+    --stone: #60665c;
+    --soft-line: rgb(255 255 255 / 0.22);
+    --sun-1: #f4ffc7;
+    --sun-2: #d7fb5d;
+    --sun-3: #8cc21a;
+    --sun-4: #2f4a05;
+    --sun-5: #121a03;
+    --sun-glow: rgb(198 244 58 / 0.18);
+    --moon-1: #3f5e0c;
+    --moon-2: #1b2a04;
+    --moon-3: #0b1002;
+  }
+  .site[data-palette="slate"] {
+    --ink: #020617;
+    --on-ink: #f1f5f9;
+    --ink-line: #1e293b;
+    --nav: rgb(2 6 23 / 0.78);
+    --panel-top: #0f172a;
+    --panel-bottom: #020617;
+    --panel-line: #1e293b;
+    --paper: #0f172a;
+    --paper-ink: #f1f5f9;
+    --paper-2: #1e293b;
+    --paper-line: #334155;
+    --lime: #38bdf8;
+    --lime-hi: #7dd3fc;
+    --lime-ink: #03141f;
+    --accent-soft: #7dd3fc;
+    --accent-mid: #64748b;
+    --accent-dim: #334155;
+    --accent-on-light: #7dd3fc;
+    --lede: #cbd5e1;
+    --fog: #94a3b8;
+    --stone: #94a3b8;
+    --soft-line: rgb(203 213 225 / 0.25);
+    --sun-1: #f0f9ff;
+    --sun-2: #bae6fd;
+    --sun-3: #38bdf8;
+    --sun-4: #075985;
+    --sun-5: #04111d;
+    --sun-glow: rgb(56 189 248 / 0.22);
+    --moon-1: #334155;
+    --moon-2: #1e293b;
+    --moon-3: #020617;
+  }
+  .site[data-palette="stone"] {
+    --ink: #0c0a09;
+    --on-ink: #f5f5f4;
+    --ink-line: #292524;
+    --nav: rgb(12 10 9 / 0.78);
+    --panel-top: #1c1917;
+    --panel-bottom: #0c0a09;
+    --panel-line: #292524;
+    --paper: #1c1917;
+    --paper-ink: #f5f5f4;
+    --paper-2: #292524;
+    --paper-line: #44403c;
+    --lime: #f59e0b;
+    --lime-hi: #fbbf24;
+    --lime-ink: #1c1002;
+    --accent-soft: #fbbf24;
+    --accent-mid: #78716c;
+    --accent-dim: #44403c;
+    --accent-on-light: #fbbf24;
+    --lede: #d6d3d1;
+    --fog: #a8a29e;
+    --stone: #a8a29e;
+    --soft-line: rgb(214 211 209 / 0.25);
+    --sun-1: #fffbeb;
+    --sun-2: #fde68a;
+    --sun-3: #f59e0b;
+    --sun-4: #92400e;
+    --sun-5: #1c0f05;
+    --sun-glow: rgb(245 158 11 / 0.22);
+    --moon-1: #44403c;
+    --moon-2: #292524;
+    --moon-3: #0c0a09;
+  }
+
+  /* Theme menu */
+  .theme {
+    position: relative;
+  }
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 0 14px 0 10px;
+    border: 1.5px solid var(--soft-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--on-ink);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* Beats app.css's global button:hover fill (0,2,1); the site's buttons stay outlined. */
+  .theme-btn:hover:not(:disabled),
+  .theme-btn[aria-expanded="true"] {
+    border-color: var(--on-ink);
+    background: transparent;
+  }
+  .dots {
+    display: inline-flex;
+  }
+  .dots i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid var(--on-ink);
+    background: var(--ink);
+  }
+  .dots i + i {
+    margin-left: -5px;
+    border-color: var(--lime);
+    background: var(--lime);
+  }
+  .menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 20;
+    display: grid;
+    gap: 2px;
+    box-sizing: border-box;
+    width: 260px;
+    padding: 6px;
+    border: 1px solid var(--ink-line);
+    border-radius: 16px;
+    background: var(--panel-top);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+  }
+  @media (max-width: 520px) {
+    .menu {
+      position: fixed;
+      top: 70px;
+      right: 12px;
+      width: min(280px, calc(100vw - 24px));
+    }
+  }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px;
+    border: 1.5px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--on-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .opt:hover {
+    background: var(--ink);
+  }
+  .opt[aria-checked="true"] {
+    border-color: var(--lime);
+  }
+  .sw {
+    flex: none;
+    width: 28px;
+    height: 28px;
+  }
+  .sw circle:first-child {
+    stroke: var(--soft-line);
+    stroke-width: 1;
+  }
+  .opt-txt {
+    display: grid;
+  }
+  .opt-txt b {
+    font-size: 0.92rem;
+  }
+  .opt-txt small {
+    color: var(--fog);
+    font-size: 0.78rem;
+  }
+
   .wrap {
     max-width: 1180px;
     margin: 0 auto;
@@ -493,7 +775,6 @@ const HARDWARE = [
     color: var(--on-ink);
   }
   .pill-link {
-    margin-left: auto;
     padding: 7px 16px;
     border: 1.5px solid var(--lime);
     border-radius: 999px;
@@ -506,15 +787,15 @@ const HARDWARE = [
     background: var(--lime);
     color: var(--lime-ink);
   }
-  nav + .pill-link {
-    margin-left: 0;
-  }
   @media (max-width: 820px) {
     nav {
       display: none;
     }
-    nav + .pill-link {
+    nav + .theme {
       margin-left: auto;
+    }
+    .nav-in {
+      gap: 10px;
     }
   }
 
