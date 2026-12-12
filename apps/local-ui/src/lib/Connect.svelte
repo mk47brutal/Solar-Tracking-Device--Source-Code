@@ -3,17 +3,30 @@
 // straight away; the Android app first asks for the tracker's address.
 import { onMount } from "svelte";
 import Logo from "./Logo.svelte";
-import { isValidHost, needsHost, savedHost, TARGET } from "./platform";
+import {
+  canOpenByAddress,
+  isValidHost,
+  needsHost,
+  savedHost,
+  TARGET,
+  trackerPageUrl,
+} from "./platform";
 import { session } from "./session.svelte";
 
-let host = $state(needsHost ? savedHost() : "");
+let host = $state(needsHost || canOpenByAddress ? savedHost() : "");
 let busy = $derived(session.phase === "connecting");
-let hostOk = $derived(!needsHost || isValidHost(host));
+let hostOk = $derived(!(needsHost || canOpenByAddress) || isValidHost(host));
 
 onMount(() => {
   // Only the very first visit: an admin login in progress must not be replaced by a viewer.
   if (TARGET === "device" && session.phase === "idle") void session.view("ws");
 });
+
+function openByAddress() {
+  if (!hostOk) return;
+  // Top-level navigation to http:// is allowed from an HTTPS page; ws:// from it is not.
+  window.location.assign(trackerPageUrl(host));
+}
 
 function submit(e: SubmitEvent) {
   e.preventDefault();
@@ -70,7 +83,38 @@ function submit(e: SubmitEvent) {
         Open over Bluetooth
       </button>
     {/if}
-    {#if !session.canWifi && !session.canBluetooth}
+    {#if canOpenByAddress}
+      {#if session.canBluetooth}<p class="or"><span>or over Wi-Fi</span></p>{/if}
+      <label for="ip">Tracker IP address</label>
+      <div class="row">
+        <input
+          id="ip"
+          type="text"
+          inputmode="url"
+          autocapitalize="none"
+          spellcheck="false"
+          bind:value={host}
+          aria-invalid={!hostOk}
+          aria-describedby="ip-hint"
+          onkeydown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              openByAddress();
+            }
+          }}
+        />
+        <button
+          type="button"
+          class={session.canBluetooth ? "secondary" : ""}
+          disabled={!hostOk}
+          onclick={openByAddress}>Open</button
+        >
+      </div>
+      <small id="ip-hint"
+        >Opens the tracker's own dashboard. Join the tracker's Wi-Fi and use 192.168.4.1, or use
+        its address on your router's network.</small
+      >
+    {:else if !session.canWifi && !session.canBluetooth}
       <p class="note">
         This browser can't reach the tracker. Use Chrome or Edge for Bluetooth, or join the
         tracker's Wi-Fi and open http://192.168.4.1.
@@ -132,6 +176,29 @@ function submit(e: SubmitEvent) {
   }
   .note {
     margin: 4px 0 0;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+  .row input {
+    flex: 1;
+    min-width: 0;
+  }
+  .or {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 0;
+    color: var(--faint);
+    font-size: 0.78rem;
+  }
+  .or::before,
+  .or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
   }
   .error {
     color: var(--red);
