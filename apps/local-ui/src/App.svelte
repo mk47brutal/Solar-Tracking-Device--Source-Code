@@ -14,6 +14,10 @@ import Themes from "./lib/Themes.svelte";
 import TrackerView from "./lib/TrackerView.svelte";
 import ViewerHome from "./lib/ViewerHome.svelte";
 
+// The product site exists only in the hosted build. The condition is constant-folded, so the
+// device and app bundles drop this import (and the site's font) entirely.
+const landing = __TARGET__ === "pwa" ? import("./site/Landing.svelte") : undefined;
+
 const STALE_MS = 3000;
 let now = $state(Date.now());
 let showLogin = $state(false);
@@ -55,7 +59,9 @@ let showConnect = $derived(
 let link = $derived(session.via === "ble" ? "Bluetooth" : "Wi-Fi");
 </script>
 
-{#if showConnect}
+{#if showConnect && landing}
+  {#await landing then { default: Landing }}<Landing />{/await}
+{:else if showConnect}
   <Connect />
 {:else}
   <div class="shell" class:admin>

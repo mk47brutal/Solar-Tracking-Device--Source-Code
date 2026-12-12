@@ -216,6 +216,9 @@ importers:
       '@capacitor/core':
         specifier: 9.1.1
         version: 9.1.1
+      '@fontsource-variable/outfit':
+        specifier: 5.3.1
+        version: 5.3.1
       '@solar/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
@@ -431,6 +434,9 @@ packages:
     resolution: {integrity: sha512-dfZeox66AvdPtb2lD8OsIIQh12Tp0GNCRUDfBHIKGpbmopZto2/A8nSpYYLoedPIHpqkeblZ/k8OV0Gy7PYuyQ==}
     engines: {node: '>=14.14'}
     hasBin: true
+
+  '@fontsource-variable/outfit@5.3.1':
+    resolution: {integrity: sha512-o4c2iq5H9aqz5Rwq+JIG+HWDWms24n1FBPsAFp8r5a02iez7e6OYfv5bjpopzeDEhm+UC2k4azdkyMyFlLNfxg==}
 
   '@ionic/cli-framework-output@2.2.8':
     resolution: {integrity: sha512-TshtaFQsovB4NWRBydbNFawql6yul7d5bMiW1WYYf17hd99V6xdDdk3vtF51bw6sLkxON3bDQpWsnUc9/hVo3g==}
@@ -2457,6 +2463,8 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
     optional: true
+
+  '@fontsource-variable/outfit@5.3.1': {}
 
   '@ionic/cli-framework-output@2.2.8(supports-color@7.2.0)':
     dependencies:

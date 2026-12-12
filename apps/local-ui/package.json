@@ -17,10 +17,11 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "dependencies": {
-    "@solar/protocol": "workspace:*",
-    "@solar/transport": "workspace:*",
     "@capacitor-community/bluetooth-le": "8.4.0",
-    "@capacitor/core": "9.1.1"
+    "@capacitor/core": "9.1.1",
+    "@fontsource-variable/outfit": "5.3.1",
+    "@solar/protocol": "workspace:*",
+    "@solar/transport": "workspace:*"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "7.3.3",

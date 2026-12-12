@@ -268,6 +268,39 @@
   --glass: none;
 }
 
+/* Volt: the hosted site's look. Black, off-white type, one lime accent. */
+[data-theme="volt"] {
+  --scheme: dark;
+  --bg: #090b09;
+  --bg-image: none;
+  --surface: #121512;
+  --surface-2: #181c18;
+  --line: #222822;
+  --line-strong: #323a32;
+  --text: #f1f3ec;
+  --muted: #a4ab9f;
+  --faint: #737a6f;
+  --accent: #c6f43a;
+  --accent-ink: #d6fa6a;
+  --accent-soft: rgb(198 244 58 / 0.12);
+  --on-accent: #0d1400;
+  --ok: #c6f43a;
+  --ok-soft: rgb(198 244 58 / 0.12);
+  --teal: #7fd3c4;
+  --teal-soft: rgb(127 211 196 / 0.12);
+  --blue-soft: #161b1d;
+  --peach-soft: #1d1a15;
+  --amber: #f2b84b;
+  --amber-soft: rgb(242 184 75 / 0.14);
+  --red: #ff7a6b;
+  --red-soft: rgb(255 122 107 / 0.14);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --btn-radius: 999px;
+  --shadow: none;
+  --glass: none;
+}
+
 /* The default light theme gets warmer surfaces on phones. */
 @media (max-width: 639px) {
   :root:not([data-theme]),

@@ -9,7 +9,8 @@ export type ThemeId =
   | "mono"
   | "graphite"
   | "midnight"
-  | "arcade";
+  | "arcade"
+  | "volt";
 export type Choice = ThemeId | "system";
 
 export type ThemeInfo = {
@@ -28,17 +29,21 @@ export const THEMES: readonly ThemeInfo[] = [
   { id: "graphite", name: "Graphite", note: "Dark soft UI with mint accent", group: "Dark" },
   { id: "midnight", name: "Midnight", note: "Deep navy with indigo accent", group: "Dark" },
   { id: "arcade", name: "Arcade", note: "Purple panels, orange and lime", group: "Dark" },
+  { id: "volt", name: "Volt", note: "Black with lime, like the Solvane site", group: "Dark" },
 ];
 
 const KEY = "solar-theme";
 const isChoice = (v: unknown): v is Choice => v === "system" || THEMES.some((t) => t.id === v);
 
+/** The hosted site opens in its own look; the tracker page and the app follow the system. */
+const DEFAULT_CHOICE: Choice = __TARGET__ === "pwa" ? "volt" : "system";
+
 function stored(): Choice {
   try {
     const v = localStorage.getItem(KEY);
-    return isChoice(v) ? v : "system";
+    return isChoice(v) ? v : DEFAULT_CHOICE;
   } catch {
-    return "system";
+    return DEFAULT_CHOICE;
   }
 }
 

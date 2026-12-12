@@ -1,0 +1,1056 @@
+<script lang="ts">
+// Product site for the hosted (pwa) build only. App.svelte loads it with a dynamic import that
+// is constant-folded away in the device and app builds, so neither this file nor its font ships
+// to the tracker's flash. The Connect section at the bottom is the real connect screen.
+import "@fontsource-variable/outfit";
+import Logo from "../lib/Logo.svelte";
+import { canBluetooth, isValidHost, savedHost, trackerPageUrl } from "../lib/platform";
+import { session } from "../lib/session.svelte";
+
+let host = $state(savedHost());
+let hostOk = $derived(isValidHost(host));
+let busy = $derived(session.phase === "connecting");
+
+function openByAddress(e?: SubmitEvent) {
+  e?.preventDefault();
+  if (!hostOk) return;
+  // Top-level navigation to http:// is allowed from an HTTPS page; ws:// from it is not.
+  window.location.assign(trackerPageUrl(host));
+}
+
+const NAV = [
+  { href: "#features", label: "Features" },
+  { href: "#how", label: "How it works" },
+  { href: "#ways", label: "Ways to connect" },
+  { href: "#hardware", label: "Hardware" },
+];
+
+const STRIP = [
+  "ESP32",
+  "Web Bluetooth",
+  "Pan & tilt servos",
+  "4 × LDR",
+  "MPU6050",
+  "MessagePack",
+  "FreeRTOS",
+  "Svelte 5",
+  "PlatformIO",
+  "Capacitor",
+  "WebSocket",
+  "Installable web app",
+];
+
+const FEATURES = [
+  { name: "Auto", note: "Turns toward the brightest sky on its own" },
+  { name: "Manual", note: "Drive the panel with an on-screen joystick" },
+  { name: "Live data", note: "Voltage, current and angles, twice a second" },
+  { name: "Failsafe", note: "Stops within a second if the link drops" },
+];
+
+// A real sequence: one pass of the tracker's control loop, in order.
+const STEPS = [
+  {
+    name: "Sense",
+    text: "Four light sensors in a 2 × 2 cross, split by a small divider, read the sky.",
+  },
+  {
+    name: "Compare",
+    text: "Fifty times a second it weighs left against right and top against bottom, ignoring gaps under 6%.",
+  },
+  {
+    name: "Turn",
+    text: "Pan and tilt servos move within 0–180°: 15°/s on auto, up to 60°/s by joystick.",
+  },
+  {
+    name: "Report",
+    text: "Voltage, current, angles and light readings reach every open screen twice a second.",
+  },
+  {
+    name: "Hold",
+    text: "No command for one second and motion stops. Letting go of the stick holds position.",
+  },
+];
+
+const WAYS = [
+  {
+    kind: "ble",
+    name: "Bluetooth",
+    where: "Chrome or Edge on Windows, Mac, Android and Chromebook",
+    text: "Pair straight from this page. No Wi-Fi or router needed, just stay within a few metres.",
+  },
+  {
+    kind: "ip",
+    name: "Wi-Fi by address",
+    where: "Any browser, iPhone and iPad included",
+    text: "Join the tracker's Wi-Fi, or your own network, and open its dashboard by IP address.",
+  },
+  {
+    kind: "app",
+    name: "Android app",
+    where: "Phones where the browser can't pair",
+    text: "The same dashboard as a native app, with Bluetooth and Wi-Fi built in.",
+  },
+];
+
+const HARDWARE = [
+  { group: "Controller", items: ["ESP32 DevKit", "FreeRTOS tasks", "PlatformIO"] },
+  {
+    group: "Sensing",
+    items: ["4 × LDR", "MPU6050 tilt sensor", "Panel voltage divider", "Current-sense amp"],
+  },
+  { group: "Motion", items: ["Pan servo", "Tilt servo", "Separate 5 V supply"] },
+  {
+    group: "Links",
+    items: ["Bluetooth LE", "Wi-Fi access point", "WebSocket", "MessagePack frames"],
+  },
+  {
+    group: "Screens",
+    items: ["Web dashboard", "Installable web app", "Windows app", "Android app"],
+  },
+];
+</script>
+
+<div class="site">
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="Solvane, back to top">
+        <Logo size={26} /><span>Solvane</span>
+      </a>
+      <nav aria-label="Sections">
+        {#each NAV as n (n.href)}<a href={n.href}>{n.label}</a>{/each}
+      </nav>
+      <a class="pill-link" href="#connect">Connect</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero dark">
+      <div class="sun" aria-hidden="true"></div>
+      <div class="moon" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker">Two-axis solar tracker · ESP32</p>
+        <h1>Senses, steers &amp; follows the&nbsp;sun.</h1>
+        <p class="lede">
+          Solvane keeps a solar panel facing the brightest part of the sky. Watch it work, or take
+          the controls, right from this page over Bluetooth or Wi-Fi.
+        </p>
+        <div class="cta">
+          <a class="btn lime" href="#connect">Connect a tracker</a>
+          <a class="btn ghost" href="#how">How it works</a>
+        </div>
+
+        <div class="panels">
+          <figure class="panel" aria-label="Four light sensors steering toward the light">
+            <svg viewBox="0 0 220 150" aria-hidden="true">
+              <line class="dim" x1="110" y1="18" x2="110" y2="132" />
+              <line class="dim" x1="38" y1="75" x2="182" y2="75" />
+              {#each [[70, 42, "TL"], [150, 42, "TR"], [70, 108, "BL"], [150, 108, "BR"]] as [x, y, l] (l)}
+                <g class="ldr" class:hot={l === "TR"}>
+                  <rect x={Number(x) - 21} y={Number(y) - 12} width="42" height="24" rx="12" />
+                  <text x={x} y={Number(y) + 4}>{l}</text>
+                </g>
+              {/each}
+              <g class="seek"><circle r="7" cx="110" cy="75" /></g>
+            </svg>
+            <figcaption>light sensors · 2 × 2</figcaption>
+          </figure>
+
+          <figure class="panel" aria-label="Panel angle within its 0 to 180 degree range">
+            <svg viewBox="0 0 220 150" aria-hidden="true">
+              <path class="dim" d="M30 120 A80 80 0 0 1 190 120" />
+              <path class="track" d="M30 120 A80 80 0 0 1 190 120" pathLength="100" />
+              <text class="tick" x="30" y="138">0°</text>
+              <text class="tick" x="110" y="28">90°</text>
+              <text class="tick" x="190" y="138">180°</text>
+              <g class="arm">
+                <line x1="110" y1="120" x2="110" y2="56" />
+                <rect x="88" y="50" width="44" height="9" rx="2" />
+              </g>
+              <circle class="hub" cx="110" cy="120" r="9" />
+            </svg>
+            <figcaption>pan &amp; tilt · 0–180°</figcaption>
+          </figure>
+
+          <figure class="panel" aria-label="Power through the day, tracked panel against fixed panel">
+            <svg viewBox="0 0 220 150" aria-hidden="true">
+              <path class="dim" d="M20 128 H200" />
+              <path class="fixed" d="M24 126 C70 124 82 46 110 46 C138 46 150 124 196 126" />
+              <path class="tracked" d="M24 126 C34 70 60 34 110 34 C160 34 186 70 196 126" />
+            </svg>
+            <figcaption>power · tracked vs fixed</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tag strip -->
+    <div class="strip" aria-label="Built with">
+      <div class="strip-track">
+        {#each [0, 1] as copy (copy)}
+          <ul aria-hidden={copy === 1 ? "true" : undefined}>
+            {#each STRIP as s, i (s)}<li class:solid={i % 2 === 1}>{s}</li>{/each}
+          </ul>
+        {/each}
+      </div>
+    </div>
+
+    <!-- About / features -->
+    <section id="features" class="light block">
+      <div class="wrap">
+        <p class="kicker">About</p>
+        <p class="statement">
+          Four light sensors compare left with right and top with bottom, two servos turn the
+          panel toward the <mark>brighter side</mark>, and a one-second failsafe stops everything
+          the moment the link goes quiet.
+        </p>
+        <ul class="tiles">
+          {#each FEATURES as f (f.name)}
+            <li><h3>{f.name}</h3><p>{f.note}</p></li>
+          {/each}
+        </ul>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="dark block">
+      <div class="wrap">
+        <p class="kicker">How it works</p>
+        <h2>One pass of the loop</h2>
+        <ol class="steps">
+          {#each STEPS as s, i (s.name)}
+            <li>
+              <span class="num">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{s.name}</h3>
+              <p>{s.text}</p>
+            </li>
+          {/each}
+        </ol>
+      </div>
+    </section>
+
+    <!-- Ways to connect -->
+    <section id="ways" class="light block">
+      <div class="wrap">
+        <p class="kicker">Ways to connect</p>
+        <h2>Pick your link</h2>
+        <div class="ways">
+          {#each WAYS as w (w.kind)}
+            <article class="way">
+              <div class="art" aria-hidden="true">
+                {#if w.kind === "ble"}
+                  <svg viewBox="0 0 200 110">
+                    <path class="tracked" d="M86 34 L114 56 L100 67 V23 L114 34 L86 56" />
+                    <path class="dim" d="M130 32 a28 28 0 0 1 0 46 M142 22 a44 44 0 0 1 0 66" />
+                  </svg>
+                {:else if w.kind === "ip"}
+                  <svg viewBox="0 0 200 110">
+                    <path class="dim" d="M64 58 a50 50 0 0 1 72 0 M78 72 a30 30 0 0 1 44 0" />
+                    <path class="tracked" d="M44 44 a78 78 0 0 1 112 0" />
+                    <circle class="node" cx="100" cy="86" r="8" />
+                  </svg>
+                {:else}
+                  <svg viewBox="0 0 200 110">
+                    <rect class="dim" x="78" y="12" width="44" height="86" rx="9" />
+                    <path class="tracked" d="M88 68 C96 44 104 44 112 68" />
+                    <circle class="node" cx="100" cy="40" r="6" />
+                  </svg>
+                {/if}
+              </div>
+              <p class="where">{w.where}</p>
+              <h3>{w.name}</h3>
+              <p>{w.text}</p>
+              {#if w.kind !== "app"}<a href="#connect">Connect this way</a>{/if}
+            </article>
+          {/each}
+        </div>
+      </div>
+    </section>
+
+    <!-- Hardware -->
+    <section id="hardware" class="dark block">
+      <div class="wrap">
+        <p class="kicker">Hardware</p>
+        <h2>What's inside</h2>
+        <div class="stack">
+          {#each HARDWARE as h (h.group)}
+            <div class="group">
+              <h3>{h.group}</h3>
+              <ul>{#each h.items as it (it)}<li>{it}</li>{/each}</ul>
+            </div>
+          {/each}
+        </div>
+      </div>
+    </section>
+
+    <!-- Connect -->
+    <section id="connect" class="light block">
+      <div class="wrap connect">
+        <div>
+          <p class="kicker">Connect</p>
+          <h2 class="big">Connect your tracker.</h2>
+          <p class="sub">
+            Anyone can watch without a password. Admins sign in from the dashboard to steer.
+          </p>
+        </div>
+
+        <div class="form">
+          <div class="field">
+            <span class="label">Bluetooth</span>
+            {#if canBluetooth}
+              <button
+                class="btn lime wide"
+                disabled={busy}
+                onclick={() => void session.view("ble")}
+              >
+                {busy ? "Connecting…" : "Open over Bluetooth"}
+              </button>
+              <small>Pick “Solvane” from the list your browser shows.</small>
+            {:else}
+              <p class="unsupported">
+                This browser can't use Bluetooth. Use Chrome or Edge on a computer or Android
+                phone, or open the tracker by address below.
+              </p>
+            {/if}
+          </div>
+
+          <form class="field" onsubmit={openByAddress}>
+            <label class="label" for="site-ip">Tracker IP address</label>
+            <div class="row">
+              <input
+                id="site-ip"
+                type="text"
+                inputmode="url"
+                autocapitalize="none"
+                spellcheck="false"
+                bind:value={host}
+                aria-invalid={!hostOk}
+                aria-describedby="site-ip-hint"
+              />
+              <button class="btn dark-btn" type="submit" disabled={!hostOk}>Open</button>
+            </div>
+            <small id="site-ip-hint"
+              >On the tracker's own Wi-Fi it's 192.168.4.1. On your network, use the address
+              your router gave it.</small
+            >
+          </form>
+
+          {#if session.error}<p class="error" role="alert">{session.error}</p>{/if}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dark">
+    <div class="wrap foot">
+      <span class="brand"><Logo size={20} /><span>Solvane</span></span>
+      <span>Solar tracker controller</span>
+      <a href="#connect">Open the dashboard</a>
+    </div>
+  </footer>
+</div>
+
+<style>
+  .site {
+    --ink: #090b09;
+    --ink-2: #121512;
+    --ink-line: #232823;
+    --paper: #f1f2ec;
+    --paper-2: #ffffff;
+    --paper-line: #e2e4dc;
+    --lime: #c6f43a;
+    --lime-ink: #0d1400;
+    --fog: #a4ab9f;
+    --stone: #60665c;
+    font-family: "Outfit Variable", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--paper);
+    background: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 clamp(20px, 5vw, 48px);
+  }
+  .dark {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .light {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .block {
+    padding: clamp(72px, 11vw, 128px) 0;
+  }
+  a {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .light :focus-visible {
+    outline-color: var(--ink);
+  }
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-weight: 800;
+  }
+  .kicker {
+    margin: 0 0 14px;
+    color: var(--lime);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .light .kicker {
+    color: #4f7a00;
+  }
+  h2 {
+    font-size: clamp(2.3rem, 5.4vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+
+  /* Nav */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgb(9 11 9 / 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .nav-in {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 64px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    color: var(--lime);
+  }
+  .brand :global(svg) {
+    color: var(--paper);
+  }
+  nav {
+    display: flex;
+    gap: 26px;
+    margin: 0 auto;
+    font-size: 0.88rem;
+  }
+  nav a {
+    color: var(--fog);
+    text-decoration: none;
+  }
+  nav a:hover {
+    color: var(--paper);
+  }
+  .pill-link {
+    margin-left: auto;
+    padding: 7px 16px;
+    border: 1.5px solid var(--lime);
+    border-radius: 999px;
+    color: var(--lime);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .pill-link:hover {
+    background: var(--lime);
+    color: var(--lime-ink);
+  }
+  nav + .pill-link {
+    margin-left: 0;
+  }
+  @media (max-width: 820px) {
+    nav {
+      display: none;
+    }
+    nav + .pill-link {
+      margin-left: auto;
+    }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    padding: clamp(56px, 9vw, 104px) 0 clamp(56px, 7vw, 88px);
+    overflow: hidden;
+  }
+  .hero .wrap {
+    position: relative;
+  }
+  .sun,
+  .moon {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .sun {
+    width: clamp(220px, 30vw, 380px);
+    aspect-ratio: 1;
+    top: clamp(-90px, -6vw, -40px);
+    right: clamp(-120px, -6vw, -40px);
+    background: radial-gradient(
+      circle at 34% 30%,
+      #f4ffc7 0%,
+      #d7fb5d 18%,
+      #8cc21a 52%,
+      #2f4a05 80%,
+      #121a03 100%
+    );
+    box-shadow: 0 0 120px 10px rgb(198 244 58 / 0.18);
+  }
+  @media (max-width: 640px) {
+    .sun {
+      width: 150px;
+      top: -64px;
+      right: -56px;
+    }
+  }
+  .moon {
+    width: clamp(260px, 34vw, 440px);
+    aspect-ratio: 1;
+    left: clamp(-260px, -16vw, -120px);
+    top: 34%;
+    background: radial-gradient(circle at 70% 35%, #3f5e0c 0%, #1b2a04 48%, #0b1002 78%);
+    opacity: 0.85;
+  }
+  h1 {
+    max-width: 11.5ch;
+    font-size: clamp(3rem, 9.2vw, 7.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+  }
+  .lede {
+    max-width: 46ch;
+    margin: 26px 0 0;
+    color: #c9cec3;
+    font-size: clamp(1rem, 1.4vw, 1.12rem);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 22px;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn.lime {
+    background: var(--lime);
+    color: var(--lime-ink);
+  }
+  .btn.lime:hover:not(:disabled) {
+    background: #d6fa6a;
+  }
+  .btn.ghost {
+    border-color: rgb(255 255 255 / 0.22);
+    color: var(--paper);
+  }
+  .btn.ghost:hover {
+    border-color: var(--paper);
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: clamp(48px, 7vw, 76px);
+  }
+  .panel {
+    margin: 0;
+    padding: 16px 16px 14px;
+    border: 1px solid #1f2a12;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #0f160b, #0b0f09);
+  }
+  .panel svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    margin-top: 6px;
+    color: #8fb33a;
+    font: 500 0.7rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (max-width: 860px) {
+    .panels {
+      grid-template-columns: 1fr 1fr;
+    }
+    .panels .panel:last-child {
+      display: none;
+    }
+  }
+  @media (max-width: 520px) {
+    .panels {
+      grid-template-columns: 1fr;
+    }
+    .panels .panel:nth-child(2) {
+      display: none;
+    }
+  }
+
+  svg :global(.dim) {
+    fill: none;
+    stroke: #2c3a1c;
+    stroke-width: 1.5;
+  }
+  svg :global(.tracked) {
+    fill: none;
+    stroke: var(--lime);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .fixed {
+    fill: none;
+    stroke: #56702a;
+    stroke-width: 2;
+    stroke-dasharray: 4 5;
+  }
+  .ldr rect {
+    fill: #0b0f09;
+    stroke: var(--lime);
+    stroke-width: 1.5;
+  }
+  .ldr text,
+  .tick {
+    fill: var(--lime);
+    font: 700 10px "Outfit Variable", sans-serif;
+    text-anchor: middle;
+  }
+  .ldr.hot rect {
+    fill: var(--lime);
+  }
+  .ldr.hot text {
+    fill: var(--lime-ink);
+  }
+  .tick {
+    fill: #6f8c34;
+    font-weight: 600;
+  }
+  .seek circle {
+    fill: var(--lime);
+  }
+  .seek {
+    animation: seek 7s var(--ease, ease-in-out) infinite;
+  }
+  @keyframes seek {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    40%,
+    60% {
+      transform: translate(26px, -19px);
+    }
+  }
+  .track {
+    fill: none;
+    stroke: var(--lime);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 62 100;
+  }
+  .arm {
+    transform-origin: 110px 120px;
+    transform: rotate(22deg);
+    animation: sweep 7s ease-in-out infinite;
+  }
+  .arm line {
+    stroke: var(--paper);
+    stroke-width: 3;
+  }
+  .arm rect {
+    fill: var(--paper);
+  }
+  .hub {
+    fill: var(--lime);
+  }
+  @keyframes sweep {
+    0%,
+    100% {
+      transform: rotate(-8deg);
+    }
+    40%,
+    60% {
+      transform: rotate(22deg);
+    }
+  }
+  svg :global(.node) {
+    fill: var(--lime);
+  }
+
+  /* Strip */
+  .strip {
+    overflow: hidden;
+    padding: 16px 0;
+    background: var(--lime);
+  }
+  .strip-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+  }
+  .strip ul {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding: 0 10px 0 0;
+    list-style: none;
+  }
+  .strip li {
+    padding: 7px 16px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .strip li.solid {
+    background: var(--ink);
+    color: var(--lime);
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Features */
+  .statement {
+    max-width: 30ch;
+    margin: 0;
+    font-size: clamp(1.45rem, 3vw, 2.2rem);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  mark {
+    padding: 0 0.12em;
+    background: var(--lime);
+    color: var(--ink);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: clamp(40px, 6vw, 64px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tiles li {
+    padding: 22px 20px 24px;
+    border: 1px solid var(--paper-line);
+    border-radius: 16px;
+    background: var(--paper-2);
+  }
+  .tiles h3 {
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  .tiles p {
+    margin: 6px 0 0;
+    color: var(--stone);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 860px) {
+    .tiles {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Steps */
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--ink-line);
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 56px minmax(140px, 1fr) 2fr;
+    align-items: baseline;
+    gap: 20px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--ink-line);
+  }
+  .num {
+    color: var(--lime);
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .steps h3 {
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    letter-spacing: -0.02em;
+  }
+  .steps p {
+    margin: 0;
+    max-width: 58ch;
+    color: var(--fog);
+  }
+  @media (max-width: 720px) {
+    .steps li {
+      grid-template-columns: 40px 1fr;
+    }
+    .steps p {
+      grid-column: 2;
+    }
+  }
+
+  /* Ways */
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .way {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 14px 22px;
+    border-radius: 22px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .art {
+    margin-bottom: 18px;
+    border: 1px solid #1f2a12;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #0f160b, #0b0f09);
+  }
+  .art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .where,
+  .way h3,
+  .way > p,
+  .way a {
+    margin-left: 8px;
+    margin-right: 8px;
+  }
+  .where {
+    margin-top: 0;
+    margin-bottom: 6px;
+    color: #8fb33a;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .way h3 {
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+  .way > p:not(.where) {
+    margin-top: 8px;
+    margin-bottom: 16px;
+    color: var(--fog);
+    font-size: 0.92rem;
+  }
+  .way a {
+    margin-top: auto;
+    color: var(--lime);
+    font-size: 0.88rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .way a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 860px) {
+    .ways {
+      grid-template-columns: 1fr;
+      max-width: 520px;
+    }
+  }
+
+  /* Hardware */
+  .stack {
+    display: grid;
+    gap: 26px;
+  }
+  .group h3 {
+    margin-bottom: 12px;
+    color: var(--fog);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .group ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .group li {
+    padding: 7px 15px;
+    border: 1px solid #2c3a1c;
+    border-radius: 999px;
+    font-size: 0.9rem;
+  }
+
+  /* Connect */
+  .connect {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(32px, 6vw, 80px);
+    align-items: start;
+  }
+  .big {
+    margin-bottom: 14px;
+    font-size: clamp(2.8rem, 6.4vw, 4.8rem);
+  }
+  .sub {
+    max-width: 36ch;
+    margin: 0;
+    color: var(--stone);
+  }
+  .form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding: clamp(20px, 3vw, 30px);
+    border: 1px solid var(--paper-line);
+    border-radius: 22px;
+    background: var(--paper-2);
+  }
+  .field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    margin: 0;
+  }
+  .field + .field {
+    padding-top: 24px;
+    border-top: 1px solid var(--paper-line);
+  }
+  .label {
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+  .wide {
+    width: 100%;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+  input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--paper-line);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+  input:focus {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+  input[aria-invalid="true"] {
+    border-color: #c0483c;
+  }
+  .dark-btn {
+    background: var(--ink);
+    color: var(--lime);
+  }
+  .dark-btn:hover:not(:disabled) {
+    background: #1b211b;
+  }
+  small {
+    color: var(--stone);
+    font-size: 0.82rem;
+  }
+  .unsupported {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--stone);
+    font-size: 0.9rem;
+  }
+  .error {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #fbe7e4;
+    color: #9e3428;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 860px) {
+    .connect {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Footer */
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 26px;
+    padding-bottom: 26px;
+    color: var(--fog);
+    font-size: 0.85rem;
+  }
+  .foot a {
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .foot a:hover {
+    color: var(--lime);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seek,
+    .arm,
+    .strip-track {
+      animation: none;
+    }
+  }
+</style>
