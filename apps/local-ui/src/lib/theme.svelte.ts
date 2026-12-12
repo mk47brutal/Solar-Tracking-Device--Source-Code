@@ -29,7 +29,7 @@ export const THEMES: readonly ThemeInfo[] = [
   { id: "graphite", name: "Graphite", note: "Dark soft UI with mint accent", group: "Dark" },
   { id: "midnight", name: "Midnight", note: "Deep navy with indigo accent", group: "Dark" },
   { id: "arcade", name: "Arcade", note: "Purple panels, orange and lime", group: "Dark" },
-  { id: "volt", name: "Volt", note: "Black with lime, like the Solvane site", group: "Dark" },
+  { id: "volt", name: "Volt", note: "Navy with bright blue, like the site", group: "Dark" },
 ];
 
 const KEY = "solar-theme";

@@ -352,20 +352,43 @@ const HARDWARE = [
 
 <style>
   .site {
-    --ink: #090b09;
-    --ink-2: #121512;
-    --ink-line: #232823;
-    --paper: #f1f2ec;
-    --paper-2: #ffffff;
-    --paper-line: #e2e4dc;
-    --lime: #c6f43a;
-    --lime-ink: #0d1400;
-    --fog: #a4ab9f;
-    --stone: #60665c;
+    /* Palette. Every colour on the site comes from these seven values; lighter or fainter
+       shades are the same colours at lower opacity, never new hues. */
+    --ink: #02050c; /* background: dark sections */
+    --on-ink: #dee8fc; /* text */
+    --ink-line: #0b1e47; /* border */
+    --nav: rgb(2 5 12 / 0.8);
+    --panel-top: #060f23; /* raised */
+    --panel-bottom: #040a17; /* surface */
+    --panel-line: #0b1e47;
+    --paper: #040a17; /* surface: alternate sections */
+    --paper-ink: #dee8fc;
+    --paper-2: #060f23; /* raised: cards, Connect panel */
+    --paper-line: #0b1e47;
+    --lime: #2563eb; /* accent */
+    --lime-hi: #5182ef; /* accent hover */
+    --lime-ink: #dee8fc; /* text on accent */
+    --accent-soft: #5182ef;
+    --accent-mid: #2563eb;
+    --accent-dim: #0b1e47;
+    --accent-on-light: #5182ef;
+    --lede: #dee8fc;
+    --fog: rgb(222 232 252 / 0.72);
+    --stone: rgb(222 232 252 / 0.66);
+    --soft-line: rgb(222 232 252 / 0.22);
+    --sun-1: #dee8fc;
+    --sun-2: #5182ef;
+    --sun-3: #2563eb;
+    --sun-4: #0b1e47;
+    --sun-5: #02050c;
+    --sun-glow: rgb(37 99 235 / 0.28);
+    --moon-1: #0b1e47;
+    --moon-2: #060f23;
+    --moon-3: #02050c;
     font-family: "Outfit Variable", system-ui, sans-serif;
     font-size: 16px;
     line-height: 1.5;
-    color: var(--paper);
+    color: var(--on-ink);
     background: var(--ink);
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
@@ -377,11 +400,11 @@ const HARDWARE = [
   }
   .dark {
     background: var(--ink);
-    color: var(--paper);
+    color: var(--on-ink);
   }
   .light {
     background: var(--paper);
-    color: var(--ink);
+    color: var(--paper-ink);
   }
   .block {
     padding: clamp(72px, 11vw, 128px) 0;
@@ -395,7 +418,7 @@ const HARDWARE = [
     border-radius: 6px;
   }
   .light :focus-visible {
-    outline-color: var(--ink);
+    outline-color: var(--paper-ink);
   }
   h1,
   h2,
@@ -412,7 +435,7 @@ const HARDWARE = [
     text-transform: uppercase;
   }
   .light .kicker {
-    color: #4f7a00;
+    color: var(--accent-on-light);
   }
   h2 {
     font-size: clamp(2.3rem, 5.4vw, 4rem);
@@ -426,10 +449,10 @@ const HARDWARE = [
     position: sticky;
     top: 0;
     z-index: 10;
-    background: rgb(9 11 9 / 0.72);
+    background: var(--nav);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+    border-bottom: 1px solid var(--ink-line);
   }
   .nav-in {
     display: flex;
@@ -447,7 +470,14 @@ const HARDWARE = [
     color: var(--lime);
   }
   .brand :global(svg) {
-    color: var(--paper);
+    color: var(--on-ink);
+  }
+  /* The logo's own green arc and yellow sun take the site palette here. */
+  .brand :global(svg g[stroke]) {
+    stroke: var(--lime);
+  }
+  .brand :global(svg circle) {
+    fill: var(--lime-hi);
   }
   nav {
     display: flex;
@@ -460,7 +490,7 @@ const HARDWARE = [
     text-decoration: none;
   }
   nav a:hover {
-    color: var(--paper);
+    color: var(--on-ink);
   }
   .pill-link {
     margin-left: auto;
@@ -510,13 +540,13 @@ const HARDWARE = [
     right: clamp(-120px, -6vw, -40px);
     background: radial-gradient(
       circle at 34% 30%,
-      #f4ffc7 0%,
-      #d7fb5d 18%,
-      #8cc21a 52%,
-      #2f4a05 80%,
-      #121a03 100%
+      var(--sun-1) 0%,
+      var(--sun-2) 18%,
+      var(--sun-3) 52%,
+      var(--sun-4) 80%,
+      var(--sun-5) 100%
     );
-    box-shadow: 0 0 120px 10px rgb(198 244 58 / 0.18);
+    box-shadow: 0 0 120px 10px var(--sun-glow);
   }
   @media (max-width: 640px) {
     .sun {
@@ -530,7 +560,7 @@ const HARDWARE = [
     aspect-ratio: 1;
     left: clamp(-260px, -16vw, -120px);
     top: 34%;
-    background: radial-gradient(circle at 70% 35%, #3f5e0c 0%, #1b2a04 48%, #0b1002 78%);
+    background: radial-gradient(circle at 70% 35%, var(--moon-1) 0%, var(--moon-2) 48%, var(--moon-3) 78%);
     opacity: 0.85;
   }
   h1 {
@@ -543,7 +573,7 @@ const HARDWARE = [
   .lede {
     max-width: 46ch;
     margin: 26px 0 0;
-    color: #c9cec3;
+    color: var(--lede);
     font-size: clamp(1rem, 1.4vw, 1.12rem);
   }
   .cta {
@@ -575,14 +605,14 @@ const HARDWARE = [
     color: var(--lime-ink);
   }
   .btn.lime:hover:not(:disabled) {
-    background: #d6fa6a;
+    background: var(--lime-hi);
   }
   .btn.ghost {
-    border-color: rgb(255 255 255 / 0.22);
-    color: var(--paper);
+    border-color: var(--soft-line);
+    color: var(--on-ink);
   }
   .btn.ghost:hover {
-    border-color: var(--paper);
+    border-color: var(--on-ink);
   }
 
   .panels {
@@ -594,9 +624,9 @@ const HARDWARE = [
   .panel {
     margin: 0;
     padding: 16px 16px 14px;
-    border: 1px solid #1f2a12;
+    border: 1px solid var(--panel-line);
     border-radius: 22px;
-    background: linear-gradient(180deg, #0f160b, #0b0f09);
+    background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
   }
   .panel svg {
     display: block;
@@ -605,7 +635,7 @@ const HARDWARE = [
   }
   figcaption {
     margin-top: 6px;
-    color: #8fb33a;
+    color: var(--accent-soft);
     font: 500 0.7rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   }
   @media (max-width: 860px) {
@@ -627,7 +657,7 @@ const HARDWARE = [
 
   svg :global(.dim) {
     fill: none;
-    stroke: #2c3a1c;
+    stroke: var(--accent-dim);
     stroke-width: 1.5;
   }
   svg :global(.tracked) {
@@ -639,12 +669,12 @@ const HARDWARE = [
   }
   .fixed {
     fill: none;
-    stroke: #56702a;
+    stroke: var(--accent-mid);
     stroke-width: 2;
     stroke-dasharray: 4 5;
   }
   .ldr rect {
-    fill: #0b0f09;
+    fill: var(--panel-bottom);
     stroke: var(--lime);
     stroke-width: 1.5;
   }
@@ -661,7 +691,7 @@ const HARDWARE = [
     fill: var(--lime-ink);
   }
   .tick {
-    fill: #6f8c34;
+    fill: var(--accent-mid);
     font-weight: 600;
   }
   .seek circle {
@@ -693,11 +723,11 @@ const HARDWARE = [
     animation: sweep 7s ease-in-out infinite;
   }
   .arm line {
-    stroke: var(--paper);
+    stroke: var(--on-ink);
     stroke-width: 3;
   }
   .arm rect {
-    fill: var(--paper);
+    fill: var(--on-ink);
   }
   .hub {
     fill: var(--lime);
@@ -745,7 +775,7 @@ const HARDWARE = [
   }
   .strip li.solid {
     background: var(--ink);
-    color: var(--lime);
+    color: var(--on-ink);
   }
   @keyframes marquee {
     to {
@@ -765,7 +795,7 @@ const HARDWARE = [
   mark {
     padding: 0 0.12em;
     background: var(--lime);
-    color: var(--ink);
+    color: var(--lime-ink);
   }
   .tiles {
     display: grid;
@@ -845,15 +875,16 @@ const HARDWARE = [
     display: flex;
     flex-direction: column;
     padding: 14px 14px 22px;
+    border: 1px solid var(--ink-line);
     border-radius: 22px;
     background: var(--ink);
-    color: var(--paper);
+    color: var(--on-ink);
   }
   .art {
     margin-bottom: 18px;
-    border: 1px solid #1f2a12;
+    border: 1px solid var(--panel-line);
     border-radius: 14px;
-    background: linear-gradient(180deg, #0f160b, #0b0f09);
+    background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
   }
   .art svg {
     display: block;
@@ -870,7 +901,7 @@ const HARDWARE = [
   .where {
     margin-top: 0;
     margin-bottom: 6px;
-    color: #8fb33a;
+    color: var(--accent-soft);
     font-size: 0.78rem;
     font-weight: 600;
   }
@@ -923,7 +954,7 @@ const HARDWARE = [
   }
   .group li {
     padding: 7px 15px;
-    border: 1px solid #2c3a1c;
+    border: 1px solid var(--accent-dim);
     border-radius: 999px;
     font-size: 0.9rem;
   }
@@ -983,22 +1014,22 @@ const HARDWARE = [
     border: 1px solid var(--paper-line);
     border-radius: 12px;
     background: var(--paper);
-    color: var(--ink);
+    color: var(--paper-ink);
     font: inherit;
   }
   input:focus {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--paper-ink);
     outline-offset: 1px;
   }
   input[aria-invalid="true"] {
-    border-color: #c0483c;
+    border-color: var(--lime-hi);
   }
   .dark-btn {
     background: var(--ink);
     color: var(--lime);
   }
   .dark-btn:hover:not(:disabled) {
-    background: #1b211b;
+    background: var(--ink-line);
   }
   small {
     color: var(--stone);
@@ -1016,8 +1047,9 @@ const HARDWARE = [
     margin: 0;
     padding: 10px 14px;
     border-radius: 12px;
-    background: #fbe7e4;
-    color: #9e3428;
+    border: 1px solid var(--lime-hi);
+    background: var(--paper);
+    color: var(--paper-ink);
     font-size: 0.9rem;
   }
   @media (max-width: 860px) {
@@ -1039,7 +1071,7 @@ const HARDWARE = [
     font-size: 0.85rem;
   }
   .foot a {
-    color: var(--paper);
+    color: var(--on-ink);
     text-decoration: none;
   }
   .foot a:hover {
