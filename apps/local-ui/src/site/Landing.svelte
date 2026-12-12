@@ -53,6 +53,48 @@ function onWindowKey(e: KeyboardEvent) {
   }
 }
 
+// Motion. Everything below is skipped for people who ask their system for reduced motion.
+const calm =
+  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Fades an element up the first time it scrolls into view. Without JS it simply shows. */
+function reveal(node: HTMLElement) {
+  if (calm || typeof IntersectionObserver === "undefined") return;
+  node.classList.add("rv");
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      if (entry?.isIntersecting) {
+        node.classList.add("in");
+        io.disconnect();
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  io.observe(node);
+  return { destroy: () => io.disconnect() };
+}
+
+/** Feeds the page's scroll position to CSS so the hero spheres drift at their own pace. */
+function parallax(node: HTMLElement) {
+  if (calm) return;
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    // Only while the hero is on screen; past it the spheres are out of view anyway.
+    if (scrollY < innerHeight * 1.5) node.style.setProperty("--sy", String(scrollY));
+  };
+  const onScroll = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  return {
+    destroy() {
+      removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    },
+  };
+}
+
 let host = $state(savedHost());
 let hostOk = $derived(isValidHost(host));
 let busy = $derived(session.phase === "connecting");
@@ -204,9 +246,9 @@ const HARDWARE = [
 
   <main id="top">
     <!-- Hero -->
-    <section class="hero dark">
-      <div class="sun" aria-hidden="true"></div>
-      <div class="moon" aria-hidden="true"></div>
+    <section class="hero dark" use:parallax>
+      <div class="orb orb-sun" aria-hidden="true"><div class="sun"></div></div>
+      <div class="orb orb-moon" aria-hidden="true"><div class="moon"></div></div>
       <div class="wrap">
         <p class="kicker">Two-axis solar tracker · ESP32</p>
         <h1>Senses, steers &amp; follows the&nbsp;sun.</h1>
@@ -255,7 +297,11 @@ const HARDWARE = [
             <svg viewBox="0 0 220 150" aria-hidden="true">
               <path class="dim" d="M20 128 H200" />
               <path class="fixed" d="M24 126 C70 124 82 46 110 46 C138 46 150 124 196 126" />
-              <path class="tracked" d="M24 126 C34 70 60 34 110 34 C160 34 186 70 196 126" />
+              <path
+                class="tracked draw"
+                d="M24 126 C34 70 60 34 110 34 C160 34 186 70 196 126"
+                pathLength="100"
+              />
             </svg>
             <figcaption>power · tracked vs fixed</figcaption>
           </figure>
@@ -277,15 +323,15 @@ const HARDWARE = [
     <!-- About / features -->
     <section id="features" class="light block">
       <div class="wrap">
-        <p class="kicker">About</p>
-        <p class="statement">
+        <p class="kicker" use:reveal>About</p>
+        <p class="statement" use:reveal>
           Four light sensors compare left with right and top with bottom, two servos turn the
           panel toward the <mark>brighter side</mark>, and a one-second failsafe stops everything
           the moment the link goes quiet.
         </p>
         <ul class="tiles">
-          {#each FEATURES as f (f.name)}
-            <li><h3>{f.name}</h3><p>{f.note}</p></li>
+          {#each FEATURES as f, i (f.name)}
+            <li use:reveal style:--i={i}><h3>{f.name}</h3><p>{f.note}</p></li>
           {/each}
         </ul>
       </div>
@@ -294,11 +340,11 @@ const HARDWARE = [
     <!-- How it works -->
     <section id="how" class="dark block">
       <div class="wrap">
-        <p class="kicker">How it works</p>
-        <h2>One pass of the loop</h2>
+        <p class="kicker" use:reveal>How it works</p>
+        <h2 use:reveal>One pass of the loop</h2>
         <ol class="steps">
           {#each STEPS as s, i (s.name)}
-            <li>
+            <li use:reveal style:--i={i}>
               <span class="num">{String(i + 1).padStart(2, "0")}</span>
               <h3>{s.name}</h3>
               <p>{s.text}</p>
@@ -311,11 +357,11 @@ const HARDWARE = [
     <!-- Ways to connect -->
     <section id="ways" class="light block">
       <div class="wrap">
-        <p class="kicker">Ways to connect</p>
-        <h2>Pick your link</h2>
+        <p class="kicker" use:reveal>Ways to connect</p>
+        <h2 use:reveal>Pick your link</h2>
         <div class="ways">
-          {#each WAYS as w (w.kind)}
-            <article class="way">
+          {#each WAYS as w, i (w.kind)}
+            <article class="way" use:reveal style:--i={i}>
               <div class="art" aria-hidden="true">
                 {#if w.kind === "ble"}
                   <svg viewBox="0 0 200 110">
@@ -349,11 +395,11 @@ const HARDWARE = [
     <!-- Hardware -->
     <section id="hardware" class="dark block">
       <div class="wrap">
-        <p class="kicker">Hardware</p>
-        <h2>What's inside</h2>
+        <p class="kicker" use:reveal>Hardware</p>
+        <h2 use:reveal>What's inside</h2>
         <div class="stack">
-          {#each HARDWARE as h (h.group)}
-            <div class="group">
+          {#each HARDWARE as h, i (h.group)}
+            <div class="group" use:reveal style:--i={i}>
               <h3>{h.group}</h3>
               <ul>{#each h.items as it (it)}<li>{it}</li>{/each}</ul>
             </div>
@@ -366,14 +412,14 @@ const HARDWARE = [
     <section id="connect" class="light block">
       <div class="wrap connect">
         <div>
-          <p class="kicker">Connect</p>
-          <h2 class="big">Connect your tracker.</h2>
+          <p class="kicker" use:reveal>Connect</p>
+          <h2 class="big" use:reveal>Connect your tracker.</h2>
           <p class="sub">
             Anyone can watch without a password. Admins sign in from the dashboard to steer.
           </p>
         </div>
 
-        <div class="form">
+        <div class="form" use:reveal style:--i={1}>
           <div class="field">
             <span class="label">Bluetooth</span>
             {#if canBluetooth}
@@ -808,11 +854,61 @@ const HARDWARE = [
   .hero .wrap {
     position: relative;
   }
+  /* The wrappers take the scroll drift; the spheres inside take the float. */
+  .orb {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .orb-sun {
+    transform: translate3d(0, calc(var(--sy, 0) * 0.18px), 0);
+  }
+  .orb-moon {
+    transform: translate3d(0, calc(var(--sy, 0) * -0.12px), 0);
+  }
   .sun,
   .moon {
     position: absolute;
     border-radius: 50%;
     pointer-events: none;
+  }
+  .sun {
+    animation:
+      float-sun 16s ease-in-out infinite,
+      glow 6s ease-in-out infinite;
+  }
+  .moon {
+    animation: float-moon 22s ease-in-out infinite;
+  }
+  @keyframes float-sun {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    33% {
+      transform: translate(-26px, 18px) scale(1.04);
+    }
+    66% {
+      transform: translate(14px, 30px) scale(0.98);
+    }
+  }
+  @keyframes float-moon {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate(34px, -28px) rotate(8deg);
+    }
+  }
+  @keyframes glow {
+    0%,
+    100% {
+      box-shadow: 0 0 120px 10px var(--sun-glow);
+    }
+    50% {
+      box-shadow: 0 0 170px 34px var(--sun-glow);
+    }
   }
   .sun {
     width: clamp(220px, 30vw, 380px);
@@ -1359,11 +1455,119 @@ const HARDWARE = [
     color: var(--lime);
   }
 
+  /* Page load: the hero arrives in one short sequence. */
+  .hero .kicker,
+  h1,
+  .lede,
+  .cta,
+  .panel {
+    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  h1 {
+    animation-delay: 0.08s;
+  }
+  .lede {
+    animation-delay: 0.2s;
+  }
+  .cta {
+    animation-delay: 0.3s;
+  }
+  .panel:nth-child(1) {
+    animation-delay: 0.42s;
+  }
+  .panel:nth-child(2) {
+    animation-delay: 0.52s;
+  }
+  .panel:nth-child(3) {
+    animation-delay: 0.62s;
+  }
+  .orb {
+    animation: fade-in 1.6s ease-out both;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .draw {
+    stroke-dasharray: 100;
+    animation: draw 2.4s 0.8s cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Scroll reveal. .rv is only added by JS, so content is never hidden without it. */
+  /* An animation (not a transition) so it never fights the cards' hover transition, and
+     "backwards" fill so it lets go of the element once it has played. */
+  .site :global(.rv:not(.in)) {
+    opacity: 0;
+  }
+  .site :global(.rv.in) {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  /* Hover: cards lift a little; buttons press. */
+  .tiles li,
+  .way {
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+      border-color 0.3s ease;
+  }
+  .tiles li:hover,
+  .way:hover {
+    transform: translateY(-4px);
+    border-color: var(--lime);
+  }
+  .btn {
+    transition:
+      transform 0.15s ease,
+      background 0.2s ease,
+      border-color 0.2s ease;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .seek,
     .arm,
-    .strip-track {
+    .strip-track,
+    .sun,
+    .moon,
+    .orb,
+    .hero .kicker,
+    h1,
+    .lede,
+    .cta,
+    .panel,
+    .draw {
       animation: none;
+    }
+    .orb-sun,
+    .orb-moon {
+      transform: none;
+    }
+    .tiles li,
+    .way,
+    .btn {
+      transition: none;
+    }
+    .tiles li:hover,
+    .way:hover {
+      transform: none;
     }
   }
 </style>
